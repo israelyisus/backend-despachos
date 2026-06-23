@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: despachos-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: despachos
+  template:
+    metadata:
+      labels:
+        app: despachos
+    spec:
+      containers:
+        - name: despachos
+          image: 482772241519.dkr.ecr.us-east-1.amazonaws.com/innovatech/despachos:latest
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - secretRef:
+                name: despachos-db-secret
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: despachos-service
+spec:
+  selector:
+    app: despachos
+  ports:
+    - port: 8081
+      targetPort: 8081
+  type: ClusterIP
